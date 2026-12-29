@@ -14,6 +14,7 @@ import { TeamLink, useAddress, useClient, useGo, useMe, useOp, useRun } from './
 import { statusWords } from './filters';
 import { Steps } from './NextStep';
 import { Broken, Loading, Page, Section } from './parts';
+import { OwedCards, SealNote } from './SealNote';
 import { PdfView } from './PdfView';
 
 type Person = Output<'person.get'>;
@@ -83,7 +84,7 @@ function Notes({ person, app }: { person: Person; app: App }) {
       {person.notesWaiting ? (
         <p className='mt-5 border-l-[6px] border-green py-1 pl-4'>
           {count(person.notesWaiting, 'note')} from others {person.notesWaiting === 1 ? 'opens' : 'open'} when you
-          send your scorecard, so nobody’s opinion gets there before yours.
+          send <OwedCards person={person} />, so nobody’s opinion gets there before yours.
         </p>
       ) : null}
       <ul className='mt-5'>
@@ -127,6 +128,15 @@ function Rounds({ person, app }: { person: Person; app: App }) {
         <ul>
           {app.rounds.map((r) => {
             const due = r.mine && !r.mine.sentAt;
+            const label = due
+              ? 'Write my card'
+              : r.open
+                ? 'Read side by side'
+                : r.mine
+                  ? 'Read my card'
+                  : app.level === 'full' && !r.waits.mine.length
+                    ? 'See who’s missing'
+                    : null;
             return (
               <li
                 key={r.stageId}
@@ -138,12 +148,21 @@ function Rounds({ person, app }: { person: Person; app: App }) {
                     {r.sent} of {r.asked} in.{' '}
                     {r.people.map((p) => `${p.name.split(' ')[0]} ${p.sent ? 'finished' : 'not yet'}`).join(', ')}.
                   </span>
+                  {!r.open && !due ? (
+                    <span className='mt-1 block text-[0.9375rem]'>
+                      <SealNote round={r} person={person} applicationId={app.id} />
+                    </span>
+                  ) : null}
                 </span>
-                <Button asChild size='sm' look={due ? 'solid' : 'line'}>
-                  <TeamLink to={`/people/${person.id}/cards/${app.id}/${r.stageId}`}>
-                    {due ? 'Write my card' : r.open ? 'Read side by side' : 'Sealed'}
-                  </TeamLink>
-                </Button>
+                {label ? (
+                  <Button asChild size='sm' look={due ? 'solid' : 'line'}>
+                    <TeamLink to={`/people/${person.id}/cards/${app.id}/${r.stageId}`}>{label}</TeamLink>
+                  </Button>
+                ) : (
+                  <span className='grid h-9 w-14 place-items-center bg-green text-xs font-bold text-wall'>
+                    Sealed
+                  </span>
+                )}
               </li>
             );
           })}

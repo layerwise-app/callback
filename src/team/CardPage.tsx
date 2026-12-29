@@ -3,13 +3,15 @@ import { Button } from '~/components/ui/button';
 import { Dialog } from '~/components/ui/dialog';
 import { Field, Problem, Textarea } from '~/components/ui/form';
 import type { Card, Round } from '~/core/rounds';
-import { count, list } from '~/core/text';
+import { afterSending, lastCardAt } from '~/core/seal';
+import { list } from '~/core/text';
 import { showWhen } from '~/core/time';
 import type { Criterion, Mark, Step } from '~/db/schema';
 import { cn } from '~/lib/utils';
 import { TeamLink, useMe, useOp, useRun } from './client';
 import { Compare, stepNames } from './Compare';
 import { Broken, Loading, Page } from './parts';
+import { SealNote } from './SealNote';
 
 /** The recommendation is compared like any other line. */
 const LAST: Criterion = { id: 'recommendation', label: 'Would you work with this person?', hint: '' };
@@ -176,7 +178,7 @@ function WriteCard({
         open={sure}
         onClose={() => setSure(false)}
         title='Send your card?'
-        about={`It can’t be changed after this. ${round.sent ? `Then ${count(round.sent, 'other card')} on ${name} ${round.sent === 1 ? 'opens' : 'open'}.` : 'You’re the first one.'}`}
+        about={`It can’t be changed after this. ${afterSending(round, name)}`}
       >
         <Problem>{problem}</Problem>
         <div className='mt-2 flex flex-wrap gap-3'>
@@ -214,7 +216,7 @@ function WhoElse({ round, applicationId, full }: { round: Round; applicationId: 
             <b>{p.memberId === me.id ? 'You' : p.name}</b>
             <span className='block text-[0.9375rem] text-pencil'>{p.sent ? 'Finished' : 'Not yet'}</span>
           </span>
-          {p.sent ? (
+          {p.sent && p.memberId === me.id && !round.open ? null : p.sent ? (
             <span className='grid h-9 w-14 place-items-center bg-green text-xs font-bold text-wall'>
               {round.open ? 'Open' : 'Sealed'}
             </span>
@@ -277,17 +279,10 @@ export function CardPage({
   const full = app.level === 'full';
   const writing = Boolean(round.mine && !round.mine.sentAt && !opening);
   const criteria = [...round.criteria, LAST];
-  const empty = (p: Round['people'][number]): Card => ({
-    ...p,
-    marks: {},
-    recommendation: null,
-    summary: '',
-    sentAt: null
-  });
   const open = round.open && (!opening || lifted);
-  const cards = round.open
-    ? round.cards.map(withLast)
-    : round.people.filter((p) => p.sent).map((p) => (p.memberId === me.id ? withLast(round.mine!) : empty(p)));
+  const cards = round.cards.map(withLast);
+  const lastAt = lastCardAt(round);
+  const owed = round.waits.mine[0];
   const late = round.people.filter((p) => !p.sent);
 
   return (
@@ -315,20 +310,41 @@ export function CardPage({
             <h2 className='mb-2 text-3xl'>Who else</h2>
             <WhoElse round={round} applicationId={app.id} full={full} />
             <p className='mt-3 border-l-[6px] border-green py-1 pl-4 text-[0.9375rem]'>
-              You can see who finished, not what they wrote. Their cards open when you send yours.
+              You can see who finished, not what they wrote.{' '}
+              <SealNote round={round} person={person} applicationId={app.id} here={round.stageId} />
             </p>
           </aside>
         </div>
+      ) : !round.open ? (
+        <>
+          <p className='max-w-2xl border-l-[6px] border-green py-1 pl-4 text-lg'>
+            <SealNote round={round} person={person} applicationId={app.id} />
+          </p>
+          {owed ? (
+            <Button asChild className='mt-5'>
+              <TeamLink to={`/people/${person.id}/cards/${app.id}/${owed.stageId}`}>
+                Write my {owed.stageName} card
+              </TeamLink>
+            </Button>
+          ) : null}
+          <div className='mt-10 max-w-2xl'>
+            <h2 className='mb-2 text-3xl'>Who finished</h2>
+            <WhoElse round={round} applicationId={app.id} full={full} />
+          </div>
+          {round.mine?.sentAt ? (
+            <div className='mt-10 max-w-2xl'>
+              <h2 className='mb-2 text-3xl'>What you wrote</h2>
+              <Compare criteria={criteria} cards={[withLast(round.mine)]} open={false} sealedNote='' own={me.id} />
+            </div>
+          ) : null}
+        </>
       ) : (
         <>
           {cards.length ? (
-            <Compare criteria={criteria} cards={cards} open={open} sealedNote={round.sealed} own={me.id} />
+            <Compare criteria={criteria} cards={cards} open={open} sealedNote='Finished.' own={me.id} />
           ) : (
             <p className='text-lg'>No card is in yet.</p>
           )}
-          {!round.open ? (
-            <p className='mt-6 border-l-[6px] border-green py-1 pl-4'>{round.sealed}</p>
-          ) : null}
           {late.length ? (
             <div className='mt-10 max-w-lg'>
               <h2 className='mb-2 text-3xl'>
@@ -336,9 +352,9 @@ export function CardPage({
               </h2>
               <WhoElse round={round} applicationId={app.id} full={full} />
             </div>
-          ) : cards.length ? (
+          ) : lastAt !== null ? (
             <p className='mt-8 text-[0.9375rem] text-pencil'>
-              The last card came in {showWhen(Math.max(...round.cards.map((c) => c.sentAt ?? 0), round.mine?.sentAt ?? 0), me.timezone)}.
+              The last card came in {showWhen(lastAt, me.timezone)}.
               There’s no total on purpose. Talk about the lines at the top.
             </p>
           ) : null}

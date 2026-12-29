@@ -48,7 +48,7 @@ export function Compare({
   own
 }: {
   criteria: Criterion[];
-  cards: (Card & { sealed?: boolean })[];
+  cards: Card[];
   open: boolean;
   sealedNote: string;
   /** memberId of the reader's own card, which is never sealed for them. */

@@ -10,6 +10,7 @@ import {
 } from '~/db/schema';
 import type { Level } from './access';
 import type { TeamCtx } from './context';
+import type { Waits } from './seal';
 
 export type Card = {
   memberId: string;
@@ -32,8 +33,8 @@ export type Round = {
   /** This person's own card, sent or not. Empty when they don't judge here. */
   mine: Card | null;
   open: boolean;
-  /** Why it is sealed, in words. Empty when it is open. */
-  sealed: string;
+  /** What keeps it sealed for this reader. seal.ts puts it into words. */
+  waits: Waits;
   /** Everyone's sent cards. Empty for as long as the round is sealed. */
   cards: Card[];
 };
@@ -87,9 +88,16 @@ export async function loadRounds(
   ]);
   const cardOf = (stageId: string, memberId: string) =>
     sentCards.find((c) => c.stageId === stageId && c.memberId === memberId);
-  const owes = seats.some(
-    (s) => s.memberId === ctx.me.id && !cardOf(s.stageId, s.memberId)?.sentAt
-  );
+  const owed = steps
+    .filter((stage) =>
+      seats.some(
+        (s) =>
+          s.stageId === stage.id &&
+          s.memberId === ctx.me.id &&
+          !cardOf(stage.id, s.memberId)?.sentAt
+      )
+    )
+    .map((stage) => ({ stageId: stage.id, stageName: stage.name }));
 
   return steps.flatMap((stage) => {
     // Someone who left the team no longer holds a round up.
@@ -108,7 +116,7 @@ export async function loadRounds(
     const sent = people.filter((p) => p.sent).length;
     const judge = people.find((p) => p.memberId === ctx.me.id);
     const complete = sent === people.length;
-    const open = !owes && (judge ? judge.sent : complete);
+    const open = !owed.length && (judge ? judge.sent : complete);
     const show = (p: (typeof people)[number]): Card => {
       const card = cardOf(stage.id, p.memberId);
       return {
@@ -132,11 +140,11 @@ export async function loadRounds(
         sent,
         mine: judge ? show(judge) : null,
         open,
-        sealed: open
-          ? ''
-          : owes
-            ? 'The other cards open when you send yours.'
-            : 'These cards open when all of them are in.',
+        waits: {
+          mine: owed,
+          // Someone who judged here doesn't have to wait for the rest.
+          others: judge ? [] : people.filter((p) => !p.sent).map((p) => p.name)
+        },
         cards: open ? people.filter((p) => p.sent).map(show) : []
       }
     ];

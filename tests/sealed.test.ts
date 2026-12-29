@@ -1,8 +1,9 @@
 import { and, eq } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { byDisagreement, spread } from '~/core/compare';
+import { afterSending, lastCardAt, sealWords } from '~/core/seal';
 import type { OpName } from '~/core/team';
-import { candidates, scorecards } from '~/db/schema';
+import { candidates, interviewers, scorecards } from '~/db/schema';
 import { ida, inputs, outcome, publicView } from './every-op';
 import { newWorld, type World } from './world';
 
@@ -112,6 +113,88 @@ describe('sealed cards', () => {
     expect(await publicView(world, person!.token)).not.toContain(SECRET);
     expect((await world.call('ruth', 'export.csv', { jobId: null })).csv).not.toContain(SECRET);
     expect(JSON.stringify(world.mails)).not.toContain(SECRET);
+  });
+});
+
+describe('a sealed round', () => {
+  const PHONE = 'shop-carpenter-1';
+  const see = async (who: string, stageId: string) => {
+    const person = await world.call(who, 'person.get', { candidateId: ida.candidateId });
+    const round = person.applications[0]!.rounds.find((r) => r.stageId === stageId)!;
+    const pieces = sealWords(round, person.name);
+    return { round, pieces, words: pieces.map((p) => p.text).join('') };
+  };
+  const unsend = (stageId: string, memberId: string) =>
+    world.db.delete(scorecards).where(
+      and(eq(scorecards.applicationId, ida.applicationId), eq(scorecards.stageId, stageId), eq(scorecards.memberId, memberId))
+    );
+  const unseat = (stageId: string, memberId: string) =>
+    world.db.delete(interviewers).where(
+      and(eq(interviewers.applicationId, ida.applicationId), eq(interviewers.stageId, stageId), eq(interviewers.memberId, memberId))
+    );
+
+  it('has no date for the last card until it opens', async () => {
+    const before = await see('ruth', PHONE);
+    expect(before.round).toMatchObject({ open: false, sent: 2, asked: 2, mine: null });
+    expect(lastCardAt(before.round)).toBeNull();
+    await world.call('ruth', 'card.save', card(true));
+    const { round } = await see('ruth', PHONE);
+    expect(round.open).toBe(true);
+    expect(lastCardAt(round)).toBe(Math.max(...round.cards.map((c) => c.sentAt!)));
+    expect(lastCardAt({ open: true, cards: [] })).toBeNull();
+  });
+
+  it('names and links the card the reader owes, in this round or another', async () => {
+    for (const stageId of [PHONE, ida.stageId]) {
+      const { words, pieces } = await see('ruth', stageId);
+      expect(words).toBe('These open when you send your Shop visit card on Ida.');
+      expect(pieces.filter((p) => p.stageId).map((p) => p.stageId)).toEqual([ida.stageId]);
+    }
+  });
+
+  it('names each card when the reader owes 2, even after judging this round', async () => {
+    // Maren judged both rounds. With only the visit missing, the call is sealed too.
+    await unsend(ida.stageId, 'maren');
+    const sent = await see('maren', PHONE);
+    expect(sent.round.mine?.sentAt).toBeTruthy();
+    expect(sent.words).toBe('These open when you send your Shop visit card on Ida.');
+    await unsend(PHONE, 'maren');
+    const both = await see('maren', PHONE);
+    expect(both.words).toBe('These open when you send your Phone call card and your Shop visit card on Ida.');
+    expect(both.pieces.filter((p) => p.stageId).map((p) => p.stageId)).toEqual([PHONE, ida.stageId]);
+    expect(afterSending(both.round, 'Ida Kowalski')).toBe(
+      'The other cards stay sealed until you also send your Shop visit card on Ida.'
+    );
+    expect(afterSending(sent.round, 'Ida Kowalski')).not.toContain('Then');
+    expect(afterSending((await see('ruth', ida.stageId)).round, 'Ida Kowalski')).toBe('Then 1 other card on Ida opens.');
+  });
+
+  it('names the people an owner who owes nothing is waiting for', async () => {
+    await unseat(ida.stageId, 'ruth');
+    await unsend(ida.stageId, 'tove');
+    const one = await see('ruth', ida.stageId);
+    const tove = one.round.people.find((p) => p.memberId === 'tove')!.name;
+    const maren = one.round.people.find((p) => p.memberId === 'maren')!.name;
+    expect(one.words).toBe(`These open when ${tove} sends their Shop visit card on Ida.`);
+    expect(one.pieces.some((p) => p.stageId)).toBe(false);
+    await unsend(ida.stageId, 'maren');
+    const two = await see('ruth', ida.stageId);
+    expect([`${tove} and ${maren}`, `${maren} and ${tove}`].map((who) => `These open when ${who} send their Shop visit cards on Ida.`)).toContain(two.words);
+  });
+
+  it('says both when the reader’s card and other people’s are missing', async () => {
+    await unsend(PHONE, 'calvin');
+    const { round, words } = await see('ruth', PHONE);
+    const calvin = round.people.find((p) => p.memberId === 'calvin')!.name;
+    expect(words).toBe(`These open when you send your Shop visit card on Ida, and ${calvin} sends their Phone call card.`);
+  });
+
+  it('says nothing once it is open, and never shortens a hidden name', async () => {
+    expect((await see('maren', PHONE)).words).toBe('');
+    const waits = { mine: [{ stageId: 's', stageName: 'Phone call' }], others: [] };
+    expect(sealWords({ stageName: 'Phone call', waits }, 'Applicant 14').map((p) => p.text).join('')).toBe(
+      'These open when you send your Phone call card on Applicant 14.'
+    );
   });
 });
 

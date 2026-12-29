@@ -75,7 +75,7 @@ export function HomePage() {
                               ) : null}
                             </>
                           ) : (
-                            `${job.status === 'filled' ? 'Filled' : 'Closed'} ${job.closedAt ? showDate(job.closedAt, me.timezone) : ''}`
+                            `${job.status === 'filled' ? 'Filled' : 'Closed'}${job.closedAt ? ` ${showDate(job.closedAt, me.timezone)}` : ''}`
                           )}
                         </span>
                       </span>

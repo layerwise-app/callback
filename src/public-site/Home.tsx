@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link } from '@tanstack/react-router';
 import { Button } from '~/components/ui/button';
+import { srcSet } from '~/components/Photo';
 import { config } from '~/config';
 import { company as sample } from '~/sample/company';
 import { slideOf, StripBody } from '~/team/Strip';
@@ -133,6 +134,38 @@ function TrySeal() {
   );
 }
 
+/**
+ * The top of the sample careers page, cropped. The link beside it has the
+ * words, so this 1 is only for the mouse and the eye.
+ */
+const CareersPage = () => (
+  <Link
+    to='/careers/$company'
+    params={{ company: sample.slug }}
+    tabIndex={-1}
+    aria-hidden='true'
+    className='@container relative block aspect-[7/8] overflow-hidden bg-[#eef0ec] text-ink no-underline sm:aspect-[6/5] lg:aspect-auto lg:min-h-[48.6vw]'
+  >
+    <img
+      src='/photos/canoe-in-mist-tall-780.webp'
+      srcSet={srcSet('canoe-in-mist-tall')}
+      sizes='(min-width: 1024px) 58vw, 100vw'
+      width={1170}
+      height={1342}
+      alt=''
+      loading='lazy'
+      decoding='async'
+      className='absolute inset-0 size-full object-cover object-top'
+    />
+    <span className='absolute inset-x-0 top-0 block p-5 sm:p-10'>
+      <span className='poster block text-3xl'>{sample.name}</span>
+      <span className='poster mt-[3cqw] block max-w-[6.7em] text-[12cqw] leading-[0.93]'>
+        {sample.headline}
+      </span>
+    </span>
+  </Link>
+);
+
 const section = 'mx-auto max-w-[90rem] px-5 sm:px-10';
 
 export function Home() {
@@ -191,7 +224,7 @@ export function Home() {
           </div>
         </section>
 
-        <section className={cn(section, 'grid gap-x-16 gap-y-14 py-16 md:grid-cols-12 lg:py-28')}>
+        <section className={cn(section, 'grid gap-x-16 gap-y-12 py-16 md:grid-cols-12 lg:pt-20 lg:pb-16')}>
           <div className='md:col-span-7'>
             <h2 className='text-[clamp(3.5rem,6.4vw,6.5rem)]'>
               A job closes when the last person has heard.
@@ -212,24 +245,27 @@ export function Home() {
           </div>
         </section>
 
-        <section className={cn(section, 'border-t-[1.5px] border-ink py-16 lg:py-24')}>
-          <h2 className='max-w-[9em] text-[clamp(3.5rem,6.4vw,6.5rem)]'>
-            A careers page people read to the end
-          </h2>
-          <p className='mt-6 max-w-xl text-lg'>
-            The pay range, the first month, and every step with its length. A job without a pay range
-            can’t go online until someone writes down why. Osgood & Pine builds canoes in Duluth.
-            They’re made up, and their page isn’t shy.
-          </p>
-          <p className='mt-6'>
-            <Link
-              to='/careers/$company'
-              params={{ company: sample.slug }}
-              className='poster text-4xl text-green underline sm:text-5xl'
-            >
-              Read the Osgood & Pine page
-            </Link>
-          </p>
+        <section className='border-t-[1.5px] border-ink lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]'>
+          <div className='px-5 pt-14 pb-10 sm:px-10 lg:py-16 lg:pr-14 lg:pl-[max(2.5rem,calc(50vw-42.5rem))]'>
+            <h2 className='max-w-[9em] text-[clamp(3.5rem,6.4vw,6.5rem)]'>
+              A careers page people read to the end
+            </h2>
+            <p className='mt-6 max-w-xl text-lg'>
+              The pay range, the first month, and every step with its length. A job without a pay
+              range can’t go online until someone writes down why. Osgood & Pine builds canoes in
+              Duluth. They’re made up, and their page isn’t shy.
+            </p>
+            <p className='mt-6'>
+              <Link
+                to='/careers/$company'
+                params={{ company: sample.slug }}
+                className='poster text-4xl text-green underline sm:text-5xl'
+              >
+                Read the Osgood & Pine page
+              </Link>
+            </p>
+          </div>
+          <CareersPage />
         </section>
       </main>
       <Footer note='Hiring for small teams. Resumes stay private, and nothing here scores a person.' />
