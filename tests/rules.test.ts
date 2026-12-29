@@ -18,6 +18,7 @@ import { cleanText, csvCell, redact, toCsv } from '~/core/text';
 import { fromLocal, isFree, local, suggestTimes } from '~/core/time';
 import { applications, candidates, changes, counters, files, interviews, jobs, messages, notes, scorecards } from '~/db/schema';
 import { ida, outcome } from './every-op';
+import { personId } from '~/sample/build';
 import { newWorld, NOON, pdf, type World } from './world';
 
 const DAY = 86_400_000;
@@ -134,9 +135,9 @@ describe('interview times', () => {
         world.db.insert(interviews).values({ id, companyId: 'sample', applicationId, stageId: 'web-developer-1', status: 'offered', options: [from], minutes: 60, createdAt: NOON }),
         world.db.run(`insert into interviewers (id, company_id, application_id, stage_id, member_id, interview_id, created_at) values ('${id}-s', 'sample', '${applicationId}', 'web-developer-1', 'samir', '${id}', 1)` as never)
       ]);
-    await make('i1', 'linh-tran--web-developer', at);
-    await make('i2', 'rafael-costa--web-developer', at + HOUR / 2);
-    const [linh, rafael] = [await person(world, 'linh-tran'), await person(world, 'rafael-costa')];
+    await make('i1', `${personId('linh-tran')}--web-developer`, at);
+    await make('i2', `${personId('rafael-costa')}--web-developer`, at + HOUR / 2);
+    const [linh, rafael] = [await person(world, personId('linh-tran')), await person(world, personId('rafael-costa'))];
     const both = await Promise.allSettled([
       chooseTime(world.ctx, linh.token, 'i1', at),
       chooseTime(world.ctx, rafael.token, 'i2', at + HOUR / 2)

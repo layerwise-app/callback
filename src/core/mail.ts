@@ -16,13 +16,6 @@ export type Letter = {
 
 export type Delivery = 'sent' | 'failed' | 'limit' | 'demo';
 
-export const deliveryNote: Record<Delivery, string> = {
-  sent: 'Emailed',
-  failed: 'Saved. The email didn’t go out, but it is on their private page.',
-  limit: `Saved. Today’s ${config.limits.emailsPerDay} emails are used up, but it is on their private page.`,
-  demo: 'Saved. The demo never sends email.'
-};
-
 export function renderLetter(letter: Letter) {
   const { colors } = config;
   const paragraphs = letter.body.split(/\n{2,}/);

@@ -1,6 +1,6 @@
 import { and, eq } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { byDisagreement, spread } from '~/core/rounds';
+import { byDisagreement, spread } from '~/core/compare';
 import type { OpName } from '~/core/team';
 import { candidates, scorecards } from '~/db/schema';
 import { ida, inputs, outcome, publicView } from './every-op';

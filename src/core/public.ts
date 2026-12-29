@@ -44,6 +44,7 @@ export function showJob(
   asks: QuestionRow[]
 ) {
   return {
+    id: job.id,
     companyName: company.name,
     companySlug: company.slug,
     timezone: company.timezone,
@@ -356,7 +357,7 @@ export async function apply(ctx: Ctx, input: ApplyInput): Promise<ApplyResult> {
       ? `We updated your application for ${job.title}`
       : `We have your application for ${job.title}`,
     body: again
-      ? `Hi ${firstName(person!.name)},\n\nYou applied for the ${job.title} job before, so we updated that application with what you just sent. There is still only 1 of you on our board.\n\nIf this wasn’t you, please reply to this email.\n\n${company.name}`
+      ? `Hi ${firstName(person!.name)},\n\nYou applied for the ${job.title} job before, so we updated that application with what you just sent. There is still only 1 of you on our board.\n\nIf this wasn’t you, you can withdraw it on your private page.\n\n${company.name}`
       : `Hi ${firstName(person!.name)},\n\nThank you. Your application for the ${job.title} job is here, and a person will read it.\n\nYou’ll hear from us by ${showDate(now + company.answerDays * DAY, company.timezone)}. Your private page shows where you are and what comes next.\n\n${company.name}`
   });
   return {

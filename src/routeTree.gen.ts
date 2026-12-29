@@ -10,23 +10,42 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as DashboardRouteImport } from './routes/dashboard'
+import { Route as DashboardRouteRouteImport } from './routes/dashboard/route'
+import { Route as DemoRouteRouteImport } from './routes/demo/route'
 import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
 import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as SignInRouteImport } from './routes/sign-in'
 import { Route as SignUpRouteImport } from './routes/sign-up'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
-import { Route as SignInOtpRouteImport } from './routes/sign-in_.otp'
+import { Route as DashboardIndexRouteImport } from './routes/dashboard/index'
+import { Route as DashboardSplatRouteImport } from './routes/dashboard/$'
+import { Route as DemoIndexRouteImport } from './routes/demo/index'
+import { Route as DemoSplatRouteImport } from './routes/demo/$'
+import { Route as JoinTokenRouteImport } from './routes/join/$token'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
+import { Route as CandidateTokenIndexRouteImport } from './routes/candidate/$token.index'
+import { Route as CareersCompanyIndexRouteImport } from './routes/careers/$company.index'
+import { Route as DashboardCalendarIdRouteImport } from './routes/dashboard/calendar.$id'
+import { Route as DashboardFilesIdRouteImport } from './routes/dashboard/files.$id'
+import { Route as DemoCandidateTokenRouteImport } from './routes/demo/candidate.$token'
+import { Route as CandidateTokenCalendarInterviewRouteImport } from './routes/candidate/$token.calendar.$interview'
+import { Route as CareersCompanyJobIndexRouteImport } from './routes/careers/$company.$job.index'
+import { Route as CareersCompanyJobApplyRouteImport } from './routes/careers/$company.$job.apply'
+import { Route as CareersCompanyJobShareDotpngRouteImport } from './routes/careers/$company.$job.share[.]png'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const DashboardRoute = DashboardRouteImport.update({
+const DashboardRouteRoute = DashboardRouteRouteImport.update({
   id: '/dashboard',
   path: '/dashboard',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DemoRouteRoute = DemoRouteRouteImport.update({
+  id: '/demo',
+  path: '/demo',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ForgotPasswordRoute = ForgotPasswordRouteImport.update({
@@ -54,9 +73,29 @@ const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
   path: '/sitemap.xml',
   getParentRoute: () => rootRouteImport,
 } as any)
-const SignInOtpRoute = SignInOtpRouteImport.update({
-  id: '/sign-in_/otp',
-  path: '/sign-in/otp',
+const DashboardIndexRoute = DashboardIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => DashboardRouteRoute,
+} as any)
+const DashboardSplatRoute = DashboardSplatRouteImport.update({
+  id: '/$',
+  path: '/$',
+  getParentRoute: () => DashboardRouteRoute,
+} as any)
+const DemoIndexRoute = DemoIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => DemoRouteRoute,
+} as any)
+const DemoSplatRoute = DemoSplatRouteImport.update({
+  id: '/$',
+  path: '/$',
+  getParentRoute: () => DemoRouteRoute,
+} as any)
+const JoinTokenRoute = JoinTokenRouteImport.update({
+  id: '/join/$token',
+  path: '/join/$token',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
@@ -64,87 +103,221 @@ const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
   path: '/api/auth/$',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CandidateTokenIndexRoute = CandidateTokenIndexRouteImport.update({
+  id: '/candidate/$token/',
+  path: '/candidate/$token/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CareersCompanyIndexRoute = CareersCompanyIndexRouteImport.update({
+  id: '/careers/$company/',
+  path: '/careers/$company/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DashboardCalendarIdRoute = DashboardCalendarIdRouteImport.update({
+  id: '/calendar/$id',
+  path: '/calendar/$id',
+  getParentRoute: () => DashboardRouteRoute,
+} as any)
+const DashboardFilesIdRoute = DashboardFilesIdRouteImport.update({
+  id: '/files/$id',
+  path: '/files/$id',
+  getParentRoute: () => DashboardRouteRoute,
+} as any)
+const DemoCandidateTokenRoute = DemoCandidateTokenRouteImport.update({
+  id: '/candidate/$token',
+  path: '/candidate/$token',
+  getParentRoute: () => DemoRouteRoute,
+} as any)
+const CandidateTokenCalendarInterviewRoute =
+  CandidateTokenCalendarInterviewRouteImport.update({
+    id: '/candidate/$token/calendar/$interview',
+    path: '/candidate/$token/calendar/$interview',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const CareersCompanyJobIndexRoute = CareersCompanyJobIndexRouteImport.update({
+  id: '/careers/$company/$job/',
+  path: '/careers/$company/$job/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CareersCompanyJobApplyRoute = CareersCompanyJobApplyRouteImport.update({
+  id: '/careers/$company/$job/apply',
+  path: '/careers/$company/$job/apply',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CareersCompanyJobShareDotpngRoute =
+  CareersCompanyJobShareDotpngRouteImport.update({
+    id: '/careers/$company/$job/share.png',
+    path: '/careers/$company/$job/share.png',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/dashboard': typeof DashboardRoute
+  '/dashboard': typeof DashboardRouteRouteWithChildren
+  '/demo': typeof DemoRouteRouteWithChildren
   '/forgot-password': typeof ForgotPasswordRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sign-in': typeof SignInRoute
   '/sign-up': typeof SignUpRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
-  '/sign-in/otp': typeof SignInOtpRoute
+  '/dashboard/$': typeof DashboardSplatRoute
+  '/demo/$': typeof DemoSplatRoute
+  '/join/$token': typeof JoinTokenRoute
+  '/dashboard/': typeof DashboardIndexRoute
+  '/demo/': typeof DemoIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/dashboard/calendar/$id': typeof DashboardCalendarIdRoute
+  '/dashboard/files/$id': typeof DashboardFilesIdRoute
+  '/demo/candidate/$token': typeof DemoCandidateTokenRoute
+  '/candidate/$token/': typeof CandidateTokenIndexRoute
+  '/careers/$company/': typeof CareersCompanyIndexRoute
+  '/candidate/$token/calendar/$interview': typeof CandidateTokenCalendarInterviewRoute
+  '/careers/$company/$job/apply': typeof CareersCompanyJobApplyRoute
+  '/careers/$company/$job/share.png': typeof CareersCompanyJobShareDotpngRoute
+  '/careers/$company/$job/': typeof CareersCompanyJobIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/dashboard': typeof DashboardRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sign-in': typeof SignInRoute
   '/sign-up': typeof SignUpRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
-  '/sign-in/otp': typeof SignInOtpRoute
+  '/dashboard/$': typeof DashboardSplatRoute
+  '/demo/$': typeof DemoSplatRoute
+  '/join/$token': typeof JoinTokenRoute
+  '/dashboard': typeof DashboardIndexRoute
+  '/demo': typeof DemoIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/dashboard/calendar/$id': typeof DashboardCalendarIdRoute
+  '/dashboard/files/$id': typeof DashboardFilesIdRoute
+  '/demo/candidate/$token': typeof DemoCandidateTokenRoute
+  '/candidate/$token': typeof CandidateTokenIndexRoute
+  '/careers/$company': typeof CareersCompanyIndexRoute
+  '/candidate/$token/calendar/$interview': typeof CandidateTokenCalendarInterviewRoute
+  '/careers/$company/$job/apply': typeof CareersCompanyJobApplyRoute
+  '/careers/$company/$job/share.png': typeof CareersCompanyJobShareDotpngRoute
+  '/careers/$company/$job': typeof CareersCompanyJobIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/dashboard': typeof DashboardRoute
+  '/dashboard': typeof DashboardRouteRouteWithChildren
+  '/demo': typeof DemoRouteRouteWithChildren
   '/forgot-password': typeof ForgotPasswordRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sign-in': typeof SignInRoute
   '/sign-up': typeof SignUpRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
-  '/sign-in_/otp': typeof SignInOtpRoute
+  '/dashboard/$': typeof DashboardSplatRoute
+  '/demo/$': typeof DemoSplatRoute
+  '/join/$token': typeof JoinTokenRoute
+  '/dashboard/': typeof DashboardIndexRoute
+  '/demo/': typeof DemoIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/dashboard/calendar/$id': typeof DashboardCalendarIdRoute
+  '/dashboard/files/$id': typeof DashboardFilesIdRoute
+  '/demo/candidate/$token': typeof DemoCandidateTokenRoute
+  '/candidate/$token/': typeof CandidateTokenIndexRoute
+  '/careers/$company/': typeof CareersCompanyIndexRoute
+  '/candidate/$token/calendar/$interview': typeof CandidateTokenCalendarInterviewRoute
+  '/careers/$company/$job/apply': typeof CareersCompanyJobApplyRoute
+  '/careers/$company/$job/share.png': typeof CareersCompanyJobShareDotpngRoute
+  '/careers/$company/$job/': typeof CareersCompanyJobIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
     | '/dashboard'
+    | '/demo'
     | '/forgot-password'
     | '/robots.txt'
     | '/sign-in'
     | '/sign-up'
     | '/sitemap.xml'
-    | '/sign-in/otp'
+    | '/dashboard/$'
+    | '/demo/$'
+    | '/join/$token'
+    | '/dashboard/'
+    | '/demo/'
     | '/api/auth/$'
+    | '/dashboard/calendar/$id'
+    | '/dashboard/files/$id'
+    | '/demo/candidate/$token'
+    | '/candidate/$token/'
+    | '/careers/$company/'
+    | '/candidate/$token/calendar/$interview'
+    | '/careers/$company/$job/apply'
+    | '/careers/$company/$job/share.png'
+    | '/careers/$company/$job/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
-    | '/dashboard'
     | '/forgot-password'
     | '/robots.txt'
     | '/sign-in'
     | '/sign-up'
     | '/sitemap.xml'
-    | '/sign-in/otp'
+    | '/dashboard/$'
+    | '/demo/$'
+    | '/join/$token'
+    | '/dashboard'
+    | '/demo'
     | '/api/auth/$'
+    | '/dashboard/calendar/$id'
+    | '/dashboard/files/$id'
+    | '/demo/candidate/$token'
+    | '/candidate/$token'
+    | '/careers/$company'
+    | '/candidate/$token/calendar/$interview'
+    | '/careers/$company/$job/apply'
+    | '/careers/$company/$job/share.png'
+    | '/careers/$company/$job'
   id:
     | '__root__'
     | '/'
     | '/dashboard'
+    | '/demo'
     | '/forgot-password'
     | '/robots.txt'
     | '/sign-in'
     | '/sign-up'
     | '/sitemap.xml'
-    | '/sign-in_/otp'
+    | '/dashboard/$'
+    | '/demo/$'
+    | '/join/$token'
+    | '/dashboard/'
+    | '/demo/'
     | '/api/auth/$'
+    | '/dashboard/calendar/$id'
+    | '/dashboard/files/$id'
+    | '/demo/candidate/$token'
+    | '/candidate/$token/'
+    | '/careers/$company/'
+    | '/candidate/$token/calendar/$interview'
+    | '/careers/$company/$job/apply'
+    | '/careers/$company/$job/share.png'
+    | '/careers/$company/$job/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  DashboardRoute: typeof DashboardRoute
+  DashboardRouteRoute: typeof DashboardRouteRouteWithChildren
+  DemoRouteRoute: typeof DemoRouteRouteWithChildren
   ForgotPasswordRoute: typeof ForgotPasswordRoute
   RobotsDottxtRoute: typeof RobotsDottxtRoute
   SignInRoute: typeof SignInRoute
   SignUpRoute: typeof SignUpRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
-  SignInOtpRoute: typeof SignInOtpRoute
+  JoinTokenRoute: typeof JoinTokenRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
+  CandidateTokenIndexRoute: typeof CandidateTokenIndexRoute
+  CareersCompanyIndexRoute: typeof CareersCompanyIndexRoute
+  CandidateTokenCalendarInterviewRoute: typeof CandidateTokenCalendarInterviewRoute
+  CareersCompanyJobApplyRoute: typeof CareersCompanyJobApplyRoute
+  CareersCompanyJobShareDotpngRoute: typeof CareersCompanyJobShareDotpngRoute
+  CareersCompanyJobIndexRoute: typeof CareersCompanyJobIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -160,7 +333,14 @@ declare module '@tanstack/react-router' {
       id: '/dashboard'
       path: '/dashboard'
       fullPath: '/dashboard'
-      preLoaderRoute: typeof DashboardRouteImport
+      preLoaderRoute: typeof DashboardRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/demo': {
+      id: '/demo'
+      path: '/demo'
+      fullPath: '/demo'
+      preLoaderRoute: typeof DemoRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/forgot-password': {
@@ -198,11 +378,39 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SitemapDotxmlRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/sign-in_/otp': {
-      id: '/sign-in_/otp'
-      path: '/sign-in/otp'
-      fullPath: '/sign-in/otp'
-      preLoaderRoute: typeof SignInOtpRouteImport
+    '/dashboard/': {
+      id: '/dashboard/'
+      path: '/'
+      fullPath: '/dashboard/'
+      preLoaderRoute: typeof DashboardIndexRouteImport
+      parentRoute: typeof DashboardRouteRoute
+    }
+    '/dashboard/$': {
+      id: '/dashboard/$'
+      path: '/$'
+      fullPath: '/dashboard/$'
+      preLoaderRoute: typeof DashboardSplatRouteImport
+      parentRoute: typeof DashboardRouteRoute
+    }
+    '/demo/': {
+      id: '/demo/'
+      path: '/'
+      fullPath: '/demo/'
+      preLoaderRoute: typeof DemoIndexRouteImport
+      parentRoute: typeof DemoRouteRoute
+    }
+    '/demo/$': {
+      id: '/demo/$'
+      path: '/$'
+      fullPath: '/demo/$'
+      preLoaderRoute: typeof DemoSplatRouteImport
+      parentRoute: typeof DemoRouteRoute
+    }
+    '/join/$token': {
+      id: '/join/$token'
+      path: '/join/$token'
+      fullPath: '/join/$token'
+      preLoaderRoute: typeof JoinTokenRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/auth/$': {
@@ -212,19 +420,123 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiAuthSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/candidate/$token/': {
+      id: '/candidate/$token/'
+      path: '/candidate/$token'
+      fullPath: '/candidate/$token/'
+      preLoaderRoute: typeof CandidateTokenIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/careers/$company/': {
+      id: '/careers/$company/'
+      path: '/careers/$company'
+      fullPath: '/careers/$company/'
+      preLoaderRoute: typeof CareersCompanyIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/dashboard/calendar/$id': {
+      id: '/dashboard/calendar/$id'
+      path: '/calendar/$id'
+      fullPath: '/dashboard/calendar/$id'
+      preLoaderRoute: typeof DashboardCalendarIdRouteImport
+      parentRoute: typeof DashboardRouteRoute
+    }
+    '/dashboard/files/$id': {
+      id: '/dashboard/files/$id'
+      path: '/files/$id'
+      fullPath: '/dashboard/files/$id'
+      preLoaderRoute: typeof DashboardFilesIdRouteImport
+      parentRoute: typeof DashboardRouteRoute
+    }
+    '/demo/candidate/$token': {
+      id: '/demo/candidate/$token'
+      path: '/candidate/$token'
+      fullPath: '/demo/candidate/$token'
+      preLoaderRoute: typeof DemoCandidateTokenRouteImport
+      parentRoute: typeof DemoRouteRoute
+    }
+    '/candidate/$token/calendar/$interview': {
+      id: '/candidate/$token/calendar/$interview'
+      path: '/candidate/$token/calendar/$interview'
+      fullPath: '/candidate/$token/calendar/$interview'
+      preLoaderRoute: typeof CandidateTokenCalendarInterviewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/careers/$company/$job/': {
+      id: '/careers/$company/$job/'
+      path: '/careers/$company/$job'
+      fullPath: '/careers/$company/$job/'
+      preLoaderRoute: typeof CareersCompanyJobIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/careers/$company/$job/apply': {
+      id: '/careers/$company/$job/apply'
+      path: '/careers/$company/$job/apply'
+      fullPath: '/careers/$company/$job/apply'
+      preLoaderRoute: typeof CareersCompanyJobApplyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/careers/$company/$job/share.png': {
+      id: '/careers/$company/$job/share.png'
+      path: '/careers/$company/$job/share.png'
+      fullPath: '/careers/$company/$job/share.png'
+      preLoaderRoute: typeof CareersCompanyJobShareDotpngRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
+interface DashboardRouteRouteChildren {
+  DashboardSplatRoute: typeof DashboardSplatRoute
+  DashboardIndexRoute: typeof DashboardIndexRoute
+  DashboardCalendarIdRoute: typeof DashboardCalendarIdRoute
+  DashboardFilesIdRoute: typeof DashboardFilesIdRoute
+}
+
+const DashboardRouteRouteChildren: DashboardRouteRouteChildren = {
+  DashboardSplatRoute: DashboardSplatRoute,
+  DashboardIndexRoute: DashboardIndexRoute,
+  DashboardCalendarIdRoute: DashboardCalendarIdRoute,
+  DashboardFilesIdRoute: DashboardFilesIdRoute,
+}
+
+const DashboardRouteRouteWithChildren = DashboardRouteRoute._addFileChildren(
+  DashboardRouteRouteChildren,
+)
+
+interface DemoRouteRouteChildren {
+  DemoSplatRoute: typeof DemoSplatRoute
+  DemoIndexRoute: typeof DemoIndexRoute
+  DemoCandidateTokenRoute: typeof DemoCandidateTokenRoute
+}
+
+const DemoRouteRouteChildren: DemoRouteRouteChildren = {
+  DemoSplatRoute: DemoSplatRoute,
+  DemoIndexRoute: DemoIndexRoute,
+  DemoCandidateTokenRoute: DemoCandidateTokenRoute,
+}
+
+const DemoRouteRouteWithChildren = DemoRouteRoute._addFileChildren(
+  DemoRouteRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  DashboardRoute: DashboardRoute,
+  DashboardRouteRoute: DashboardRouteRouteWithChildren,
+  DemoRouteRoute: DemoRouteRouteWithChildren,
   ForgotPasswordRoute: ForgotPasswordRoute,
   RobotsDottxtRoute: RobotsDottxtRoute,
   SignInRoute: SignInRoute,
   SignUpRoute: SignUpRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
-  SignInOtpRoute: SignInOtpRoute,
+  JoinTokenRoute: JoinTokenRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
+  CandidateTokenIndexRoute: CandidateTokenIndexRoute,
+  CareersCompanyIndexRoute: CareersCompanyIndexRoute,
+  CandidateTokenCalendarInterviewRoute: CandidateTokenCalendarInterviewRoute,
+  CareersCompanyJobApplyRoute: CareersCompanyJobApplyRoute,
+  CareersCompanyJobShareDotpngRoute: CareersCompanyJobShareDotpngRoute,
+  CareersCompanyJobIndexRoute: CareersCompanyJobIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -33,6 +33,16 @@ const kindOf = (job: SampleJob, name: string) => {
   return { id: `${job.key}-${stage}`, index: stage, stage: job.stages[stage]! };
 };
 
+/**
+ * A person's id is also the address of their page. For jobs with a first look
+ * without a name, it must not say who they are.
+ */
+const nameless = new Set(
+  sampleJobs.filter((j) => j.firstLook).flatMap((j) => (people[j.key] ?? []).map((p) => p.key))
+);
+export const personId = (key: string) =>
+  nameless.has(key) ? `applicant-${sampleToken(key).slice(0, 8)}` : key;
+
 export const sampleFile = (key: string) => `/sample/resumes/${key}.pdf`;
 
 /** Company and jobs. The public sample pages need nothing else. */
@@ -173,7 +183,7 @@ export function buildSample(now: number) {
     person: SampleCandidate,
     app: { stage: string; status?: SampleCandidate['status']; applied: number; waited?: number; answers: string[]; first: boolean }
   ) => {
-    const id = `${person.key}--${job.key}`;
+    const id = `${personId(person.key)}--${job.key}`;
     const at = kindOf(job, app.stage);
     // Spread over the day, so 2 people never applied in the same second.
     const appliedAt = Math.min(now - app.applied * DAY - ((id.length * 37) % 300) * MINUTE, now - 25 * MINUTE);
@@ -205,7 +215,7 @@ export function buildSample(now: number) {
       changes.push({
         companyId: company.id,
         jobId: job.key,
-        candidateId: person.key,
+        candidateId: personId(person.key),
         applicationId: id,
         memberId: who,
         actor: who ? nameOf(who) : 'Candidate',
@@ -218,7 +228,7 @@ export function buildSample(now: number) {
       id,
       companyId: company.id,
       jobId: job.key,
-      candidateId: person.key,
+      candidateId: personId(person.key),
       stageId: at.id,
       number,
       status,
@@ -236,7 +246,7 @@ export function buildSample(now: number) {
     note('applied', appliedAt, null);
     messages.push({
       companyId: company.id,
-      candidateId: person.key,
+      candidateId: personId(person.key),
       applicationId: id,
       memberId: null,
       kind: 'received',
@@ -256,7 +266,7 @@ export function buildSample(now: number) {
       if (status === 'active' || i < at.index)
         messages.push({
           companyId: company.id,
-          candidateId: person.key,
+          candidateId: personId(person.key),
           applicationId: id,
           memberId: job.manager,
           kind: 'update',
@@ -270,7 +280,7 @@ export function buildSample(now: number) {
       note(status, end, job.manager);
       messages.push({
         companyId: company.id,
-        candidateId: person.key,
+        candidateId: personId(person.key),
         applicationId: id,
         memberId: job.manager,
         kind: status === 'hired' ? 'hire' : 'decline',
@@ -365,7 +375,7 @@ export function buildSample(now: number) {
       notes.push({
         id: `note-${person.key}-${i}`,
         companyId: company.id,
-        candidateId: person.key,
+        candidateId: personId(person.key),
         applicationId: id,
         memberId: n.by,
         body: n.text,
@@ -379,7 +389,7 @@ export function buildSample(now: number) {
   for (const job of sampleJobs)
     for (const person of people[job.key] ?? []) {
       candidates.push({
-        id: person.key,
+        id: personId(person.key),
         companyId: company.id,
         name: person.name,
         email: `${person.key.replace(/-/g, '.')}@example.com`,
@@ -391,8 +401,8 @@ export function buildSample(now: number) {
       files.push({
         id: `resume-${person.key}`,
         companyId: company.id,
-        candidateId: person.key,
-        applicationId: `${person.key}--${job.key}`,
+        candidateId: personId(person.key),
+        applicationId: `${personId(person.key)}--${job.key}`,
         key: sampleFile(person.key),
         name: `${person.key}.pdf`,
         size: 3000,

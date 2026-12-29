@@ -1,135 +1,97 @@
 import { useState } from 'react';
-import { createFileRoute, Link, useNavigate } from '@tanstack/react-router';
-import { useMutation } from '@tanstack/react-query';
+import { createFileRoute, Link } from '@tanstack/react-router';
+import { AuthPage, authWords } from '~/auth/AuthPage';
+import { Button } from '~/components/ui/button';
+import { Field, Input, Problem } from '~/components/ui/form';
 import { track } from '~/lib/analytics';
 import { authClient } from '~/lib/auth-client';
-import { Button } from '~/components/ui/button';
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle
-} from '~/components/ui/card';
-import { Input } from '~/components/ui/input';
-import { Label } from '~/components/ui/label';
+import { joinTeam, lookAtInvitation, startCompany } from '~/lib/team.functions';
 import { seo } from '~/utils/seo';
 
 export const Route = createFileRoute('/sign-up')({
-  head: () => seo({ title: 'Create an account', noindex: true }),
-  component: SignUpPage
+  validateSearch: (search: Record<string, unknown>): { invite?: string } =>
+    typeof search['invite'] === 'string' && /^[0-9a-f]{32}$/.test(search['invite'])
+      ? { invite: search['invite'] }
+      : {},
+  loaderDeps: ({ search }) => search,
+  loader: async ({ deps }) => {
+    if (!deps.invite) return null;
+    const { invitation } = await lookAtInvitation({ data: { token: deps.invite } });
+    return invitation.ok ? invitation.data : null;
+  },
+  head: () => seo({ title: 'Set up your company', noindex: true }),
+  component: function SignUp() {
+    const { invite } = Route.useSearch();
+    const invitation = Route.useLoaderData();
+    const [form, setForm] = useState({ company: '', name: '', email: invitation?.email ?? '', password: '' });
+    const [busy, setBusy] = useState(false);
+    const [problem, setProblem] = useState('');
+    const field = (key: keyof typeof form) => ({
+      value: form[key],
+      onChange: (e: React.ChangeEvent<HTMLInputElement>) => setForm((f) => ({ ...f, [key]: e.target.value }))
+    });
+    return (
+      <AuthPage
+        title={invitation ? `Join ${invitation.company}.` : 'Put up your board.'}
+        about={
+          invitation
+            ? 'Make an account with the address your invitation went to.'
+            : 'Your first job can be online in 10 minutes. You can invite the others after that.'
+        }
+      >
+        <form
+          method='post'
+          className='flex flex-col gap-5'
+          onSubmit={async (e) => {
+            e.preventDefault();
+            setBusy(true);
+            setProblem('');
+            const { error } = await authClient.signUp
+              .email({ name: form.name, email: form.email, password: form.password })
+              .catch(() => ({ error: {} }));
+            if (error) {
+              setBusy(false);
+              return setProblem(authWords(error));
+            }
+            track('sign_up_completed', { method: 'password' });
+            try {
+              if (invitation && invite) await joinTeam({ data: { token: invite } });
+              else
+                await startCompany({
+                  data: { name: form.company, timezone: Intl.DateTimeFormat().resolvedOptions().timeZone }
+                });
+            } catch {
+              // The account exists. The next page offers the step that's missing.
+            }
+            location.assign('/dashboard');
+          }}
+        >
+          {invitation ? null : (
+            <Field label='Company'>
+              {(p) => <Input {...p} required minLength={2} maxLength={80} autoComplete='organization' {...field('company')} />}
+            </Field>
+          )}
+          <Field label='Your name'>
+            {(p) => <Input {...p} required maxLength={80} autoComplete='name' {...field('name')} />}
+          </Field>
+          <Field label='Email' hint={invitation ? 'The invitation only works for this address.' : undefined}>
+            {(p) => <Input {...p} type='email' required readOnly={Boolean(invitation)} autoComplete='email' {...field('email')} />}
+          </Field>
+          <Field label='Password' hint='At least 8 characters.'>
+            {(p) => <Input {...p} type='password' required minLength={8} maxLength={128} autoComplete='new-password' {...field('password')} />}
+          </Field>
+          <Problem>{problem}</Problem>
+          <Button type='submit' size='lg' disabled={busy} className='self-start'>
+            {busy ? 'Setting up…' : invitation ? 'Join the team' : 'Set up the company'}
+          </Button>
+          <p className='border-t border-line pt-4'>
+            Already have an account?{' '}
+            <Link to='/sign-in' search={invite ? { next: `/join/${invite}` } : {}} className='font-bold underline'>
+              Sign in
+            </Link>
+          </p>
+        </form>
+      </AuthPage>
+    );
+  }
 });
-
-function SignUpPage() {
-  const navigate = useNavigate();
-  const [name, setName] = useState('');
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [confirmPassword, setConfirmPassword] = useState('');
-  const passwordsMatch = password === confirmPassword;
-
-  const signUp = useMutation({
-    mutationFn: async () => {
-      const { error } = await authClient.signUp.email({
-        name,
-        email,
-        password
-      });
-      if (error) throw new Error(error.message ?? 'Failed to create account');
-    },
-    onSuccess: () => {
-      track('signup_completed', { method: 'password' });
-      return navigate({ to: '/dashboard' });
-    }
-  });
-
-  return (
-    <div className='flex min-h-svh items-center justify-center p-4'>
-      <Card className='w-full max-w-sm'>
-        <CardHeader>
-          <CardTitle>Create an account</CardTitle>
-          <CardDescription>
-            Sign up with your email and password.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <form
-            className='flex flex-col gap-4'
-            onSubmit={(event) => {
-              event.preventDefault();
-              if (!passwordsMatch) return;
-              signUp.mutate();
-            }}
-          >
-            <div className='flex flex-col gap-2'>
-              <Label htmlFor='name'>Name</Label>
-              <Input
-                id='name'
-                autoComplete='name'
-                required
-                value={name}
-                onChange={(event) => setName(event.target.value)}
-              />
-            </div>
-            <div className='flex flex-col gap-2'>
-              <Label htmlFor='email'>Email</Label>
-              <Input
-                id='email'
-                type='email'
-                autoComplete='email'
-                required
-                value={email}
-                onChange={(event) => setEmail(event.target.value)}
-              />
-            </div>
-            <div className='flex flex-col gap-2'>
-              <Label htmlFor='password'>Password</Label>
-              <Input
-                id='password'
-                type='password'
-                autoComplete='new-password'
-                minLength={8}
-                required
-                value={password}
-                onChange={(event) => setPassword(event.target.value)}
-              />
-            </div>
-            <div className='flex flex-col gap-2'>
-              <Label htmlFor='confirm-password'>Confirm password</Label>
-              <Input
-                id='confirm-password'
-                type='password'
-                autoComplete='new-password'
-                minLength={8}
-                required
-                aria-invalid={confirmPassword ? !passwordsMatch : undefined}
-                value={confirmPassword}
-                onChange={(event) => setConfirmPassword(event.target.value)}
-              />
-              {confirmPassword && !passwordsMatch ? (
-                <p className='text-sm text-destructive'>
-                  Passwords do not match.
-                </p>
-              ) : null}
-            </div>
-            {signUp.error ? (
-              <p className='text-sm text-destructive'>{signUp.error.message}</p>
-            ) : null}
-            <Button
-              type='submit'
-              disabled={!passwordsMatch || signUp.isPending}
-            >
-              {signUp.isPending ? 'Creating account…' : 'Create account'}
-            </Button>
-            <p className='text-center text-sm text-muted-foreground'>
-              Already have an account?{' '}
-              <Link to='/sign-in' className='underline'>
-                Sign in
-              </Link>
-            </p>
-          </form>
-        </CardContent>
-      </Card>
-    </div>
-  );
-}

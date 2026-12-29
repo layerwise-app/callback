@@ -128,7 +128,7 @@ async function make(person, index) {
     write(name, { font: bold, at: 20 + 2 * vary });
     write(contact.join(', '), { color: GRAY, gap: 10 });
     write(r.about, { gap: 6 });
-    vary % 2 ? (school(), jobs()) : (jobs(), school());
+    for (const part of vary % 2 ? [school, jobs] : [jobs, school]) part();
     also();
   } else if (layout === 2) {
     // A narrow column on the right.
@@ -153,7 +153,7 @@ async function make(person, index) {
     write(name, { font: bold, at: 38 - vary * 2, lead: 1.15, gap: 8 });
     write(r.about, { at: size + 1.5, gap: 6 });
     write(contact.join('   '), { color: GRAY, at: size - 1, gap: 4 });
-    jobs(); vary % 2 ? (also(), school()) : (school(), also());
+    jobs(); for (const part of vary % 2 ? [also, school] : [school, also]) part();
   } else if (layout === 5) {
     const top = y;
     write(name, { font: bold, at: 22, width: 290 });

@@ -16,6 +16,7 @@ import { draftAnswer } from '../drafts';
 import { hiddenName } from '../rows';
 import { cleanLine, cleanText, count, slugify } from '../text';
 import { daysWaited } from '../time';
+import { missing } from '../job-ready';
 import { op, uid } from './op';
 
 const { limits } = config;
@@ -70,34 +71,6 @@ export const jobInput = z.object({
     .max(limits.questionsPerJob, `Ask at most ${limits.questionsPerJob} questions.`)
 });
 export type JobInput = z.input<typeof jobInput>;
-
-type Ready = Omit<z.output<typeof jobInput>, 'id'>;
-
-/** What still stands between a draft and the careers page, in words. */
-export function missing(job: Ready): string[] {
-  const out: string[] = [];
-  if (!job.summary) out.push('Write 1 or 2 sentences that sum up the job.');
-  if (!job.work) out.push('Describe the work.');
-  if (!job.firstMonth) out.push('Say what the first month looks like.');
-  if (!job.hours) out.push('Say which hours the job has.');
-  if (job.workplace !== 'remote' && !job.city) out.push('Say where the work happens.');
-  if (job.payFrom === null && !job.noPayReason)
-    out.push('Add a pay range, or write why there isn’t one. Candidates will read it.');
-  if (job.payFrom !== null && job.payTo !== null && job.payTo < job.payFrom)
-    out.push('The pay range ends below where it starts.');
-  for (const stage of job.stages)
-    if (
-      (stage.kind === 'review' || stage.kind === 'interview') &&
-      stage.criteria.filter((c) => c.label).length < limits.criteriaMin
-    )
-      out.push(
-        `List ${limits.criteriaMin} to ${limits.criteriaMax} things to judge at “${stage.name}”.`
-      );
-  for (const stage of job.stages)
-    if (stage.kind !== 'new' && !stage.length)
-      out.push(`Say how long “${stage.name}” takes.`);
-  return out;
-}
 
 export const jobOps = {
   'job.get': op('manage', z.object({ jobId: uid }), async (ctx, { jobId }) => {
@@ -298,10 +271,11 @@ export const jobOps = {
       .from(applications)
       .where(eq(applications.jobId, job.id))
       .groupBy(applications.status);
+    const hired = totals.find((t) => t.status === 'hired')?.n ?? 0;
     return {
       job: { id: job.id, title: job.title, status: job.status, slug: job.slug },
       answered: totals.filter((t) => t.status !== 'active').reduce((a, t) => a + t.n, 0),
-      hired: totals.find((t) => t.status === 'hired')?.n ?? 0,
+      hired,
       people: people.map(({ app, stage, person }) => {
         const days = daysWaited(app.waitingSince, ctx.now());
         const hidden = isHidden({ app, job, stage });
@@ -322,7 +296,7 @@ export const jobOps = {
             hadInterview: met.has(app.id),
             days,
             answerDays: ctx.company.answerDays,
-            closing: true
+            closing: hired ? 'filled' : 'closed'
           })
         };
       })

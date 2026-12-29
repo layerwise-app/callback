@@ -1,8 +1,10 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { siteUrl } from '~/lib/site';
 
-// Signed-in pages and the API stay out of search. Public pages that shouldn't
-// show in results, like sign-in, use `seo({ noindex: true })` instead.
+// Signed-in pages, private links, and the API stay out of search. Public pages
+// that shouldn't show in results use `seo({ noindex: true })` instead.
+const closed = ['/api/', '/dashboard', '/demo', '/candidate/', '/join/'];
+
 export const Route = createFileRoute('/robots.txt')({
   server: {
     handlers: {
@@ -10,8 +12,7 @@ export const Route = createFileRoute('/robots.txt')({
         new Response(
           [
             'User-agent: *',
-            'Disallow: /api/',
-            'Disallow: /dashboard',
+            ...closed.map((path) => `Disallow: ${path}`),
             '',
             `Sitemap: ${siteUrl('/sitemap.xml')}`,
             ''

@@ -56,6 +56,8 @@ export const config = {
     numbers: true,
     firstLook: true,
     csvExport: true,
-    layerwiseBadge: true
+    layerwiseBadge: true,
+    /** The sample company is made up, so search engines are asked to skip it. */
+    sampleInSearch: false
   }
 } as const;

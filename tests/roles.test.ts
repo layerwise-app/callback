@@ -4,6 +4,7 @@ import { acceptInvitation, createCompany, readInvitation } from '~/core/public';
 import { readResume, teamCalendar } from '~/core/team-files';
 import { teamOps, type OpName } from '~/core/team';
 import { applications, invitations, jobs, members, user } from '~/db/schema';
+import { personId } from '~/sample/build';
 import { ida, inputs, outcome } from './every-op';
 import { newWorld, type World } from './world';
 
@@ -192,15 +193,15 @@ describe('invitations', () => {
 describe('the first look', () => {
   it('hides names, schools, and addresses, and keeps the resume shut', async () => {
     const world = await newWorld();
-    const [linh] = await world.db.select().from(applications).where(eq(applications.candidateId, 'linh-tran'));
-    const all = inputs({ ...ida, jobId: 'web-developer', applicationId: linh!.id, candidateId: 'linh-tran' });
+    const [linh] = await world.db.select().from(applications).where(eq(applications.candidateId, personId('linh-tran')));
+    const all = inputs({ ...ida, jobId: 'web-developer', applicationId: linh!.id, candidateId: personId('linh-tran') });
     for (const name of ['board.get', 'person.get', 'people.search', 'home.get', 'job.closing', 'answer.draft', 'export.csv', 'interview.list'] as const)
-      expect((await outcome(world, 'samir', name, all[name] as never)).text, name).not.toMatch(/Linh|Tran\b|Northfield|linh\.tran@/);
+      expect((await outcome(world, 'samir', name, all[name] as never)).text, name).not.toMatch(/linh|Tran\b|Northfield/i);
     const found = await world.call('samir', 'people.search', { q: 'linh' });
     expect(found.people).toHaveLength(0);
     await expect(readResume(await world.as('samir'), 'resume-linh-tran')).rejects.toThrow('opens when the name does');
     await world.call('samir', 'people.reveal', { applicationId: linh!.id });
-    expect((await world.call('samir', 'person.get', { candidateId: 'linh-tran' })).name).toBe('Linh Tran');
+    expect((await world.call('samir', 'person.get', { candidateId: personId('linh-tran') })).name).toBe('Linh Tran');
     expect((await readResume(await world.as('samir'), 'resume-linh-tran')).bytes.length).toBeGreaterThan(0);
   });
 });

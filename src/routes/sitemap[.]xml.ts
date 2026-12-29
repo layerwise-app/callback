@@ -1,13 +1,29 @@
 import { createFileRoute } from '@tanstack/react-router';
+import { config } from '~/config';
+import { publicPaths } from '~/core/public';
 import { sitemapPaths, siteUrl } from '~/lib/site';
+import { buildJobs } from '~/sample/build';
+import { reply, serverCtx } from '~/server/context';
 
-// Lists `sitemapPaths`. Pages built from data, like one per product, can be
-// added here by querying the database for their paths.
+const samplePaths = () => {
+  const { company, jobs } = buildJobs(Date.now());
+  return [
+    `/careers/${company.slug}`,
+    ...jobs.map((job) => `/careers/${company.slug}/${job.slug}`)
+  ];
+};
+
+// `sitemapPaths`, plus every company and job that is or was public.
 export const Route = createFileRoute('/sitemap.xml')({
   server: {
     handlers: {
-      GET: () => {
-        const urls = sitemapPaths
+      GET: async () => {
+        const jobs = await reply(() => publicPaths(serverCtx()));
+        const urls = [
+          ...sitemapPaths,
+          ...(config.parts.sampleInSearch ? samplePaths() : []),
+          ...(jobs.ok ? jobs.data : [])
+        ]
           .map((path) => `  <url><loc>${escapeXml(siteUrl(path))}</loc></url>`)
           .join('\n');
         return new Response(

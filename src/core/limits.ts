@@ -16,7 +16,7 @@ export function randomToken(): string {
 }
 
 /** Counts 1 more in a window. False when the limit was already reached. */
-async function take(ctx: Ctx, key: string, max: number, windowMs: number) {
+async function take(ctx: Pick<Ctx, 'db' | 'now'>, key: string, max: number, windowMs: number) {
   const now = ctx.now();
   const bucket = `${key}:${Math.floor(now / windowMs)}`;
   const [row] = await ctx.db
@@ -59,4 +59,4 @@ export const mayActAsCandidate = async (ctx: Ctx, token: string) =>
   );
 
 /** Every email the app sends, sign-in codes included, passes this counter. */
-export const mayEmail = (ctx: Ctx) => take(ctx, 'email', config.limits.emailsPerDay, DAY);
+export const mayEmail = (ctx: Pick<Ctx, 'db' | 'now'>) => take(ctx, 'email', config.limits.emailsPerDay, DAY);

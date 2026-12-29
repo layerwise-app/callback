@@ -104,7 +104,7 @@ export const companyOps = {
       answerDays: ctx.company.answerDays,
       jobs: openJobs
         .filter((job) => runsJob(ctx.me, job))
-        .map(({ managerId: _, ...job }) => {
+        .map((job) => {
           const here = people.filter((p) => p.jobId === job.id);
           return {
             ...job,

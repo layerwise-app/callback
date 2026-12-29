@@ -18,7 +18,8 @@ export function draftAnswer(input: {
   hadInterview: boolean;
   days: number | null;
   answerDays: number;
-  closing: boolean;
+  /** Whether the whole job ends, and whether someone got it. */
+  closing: 'filled' | 'closed' | false;
 }): string {
   const { kind, jobTitle, company, sender, stageName, days, answerDays } = input;
   const late =
@@ -28,13 +29,13 @@ export function draftAnswer(input: {
   const sign = `${sender}\n${company}`;
 
   if (kind === 'hire')
-    return `Hi {first name},\n\nWe’d like you to join us as ${an(jobTitle)}. We’re looking forward to working with you.\n\nI’ll call you to go through the start date and the details. If you have questions before then, just reply to this email.\n\n${sign}`;
+    return `Hi {first name},\n\nWe’d like you to join us as ${an(jobTitle)}. We’re looking forward to working with you.\n\nI’ll call you to go through the start date and the details. Bring every question you have.\n\n${sign}`;
 
   if (kind === 'update')
     return `Hi {first name},\n\nA short update on the ${jobTitle} job.${late} You’re at this step now: ${stageName}. We’re still reading and talking, and you’ll hear from us again within ${count(answerDays, 'day')}.\n\nYour private page always shows where things are.\n\n${sign}`;
 
   const because = input.closing
-    ? `We’ve filled the ${jobTitle} job, and I didn’t want you to find out from silence.`
+    ? `We’${input.closing === 'filled' ? 've filled' : 're closing'} the ${jobTitle} job, and I didn’t want you to find out from silence.`
     : `We’ve decided not to go further with your application for the ${jobTitle} job.`;
   const thanks = input.hadInterview
     ? 'Thank you for the time you spent with us. Getting ready for a conversation like that is work, and we know it.'
